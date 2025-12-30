@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>دليل شامل لبرمجة متقدمة 1 - مفاهيم OOP</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #38bdf8;
+            --border: #1f2937;
+            --code-bg: #0b1020;
+            --heading: #fff;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Cairo", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.7; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        header { padding: 24px 0 0 0; }
+        h1 { font-size: 2rem; margin: 0; color: var(--heading); }
+        .lead { color: var(--muted); margin-top: 8px; }
+        .nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px; }
+        .nav a { background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; color: var(--text); font-size: .95rem; }
+        section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 16px 0; }
+        h2 { margin: 0 0 12px 0; font-size: 1.35rem; color: var(--heading); border-right: 4px solid var(--accent); padding-right: 10px; }
+        h3 { margin: 16px 0 8px 0; font-size: 1.1rem; color: var(--heading); }
+        .grid { display: flex; flex-direction: column; gap: 12px; }
+        .card { background: #0e1527; border: 1px solid var(--border); border-radius: 12px; padding: 12px; width: 100%; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 8px; overflow-x: auto; display: block; }
+        .table th, .table td { border: 1px solid var(--border); padding: 8px; text-align: right; font-size: .95rem; white-space: nowrap; }
+        .table th { background: #0e1527; color: #cbd5e1; }
+        .k { color: #93c5fd; }
+        .v { color: #93c5fd;  }
+        .sel { color: #fca5a5; }
+        .code { padding: 12px; background: var(--code-bg); border-radius: 8px; overflow: auto; direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: .95rem; line-height: 1.6; color: #e6edf3; margin: 10px 0; white-space: pre; }
+        .note { color: var(--muted); font-size: .95rem; background: rgba(148, 163, 184, 0.1); padding: 8px; border-radius: 6px; margin: 10px 0; }
+        .pill { display: inline-block; background: #0e1527; border: 1px solid var(--border); color: #cbd5e1; border-radius: 999px; padding: 4px 10px; margin: 0 6px 6px 0; font-size: .9rem; }
+        .example { background: rgba(56, 189, 248, 0.1); border-right: 3px solid var(--accent); padding: 12px; border-radius: 8px; margin: 15px 0; }
+        .example-title { color: var(--accent); font-weight: bold; margin-bottom: 5px; }
+        .problem { background: rgba(34, 197, 94, 0.1); border-right: 3px solid var(--accent-2); padding: 12px; border-radius: 8px; margin: 15px 0; }
+        .problem-title { color: var(--accent-2); font-weight: bold; margin-bottom: 5px; }
+        .solution { background: rgba(147, 197, 253, 0.1); border-right: 3px solid #93c5fd; padding: 12px; border-radius: 8px; margin: 15px 0; }
+        .solution-title { color: #93c5fd; font-weight: bold; margin-bottom: 5px; }
+        footer { color: #94a3b8; text-align: center; padding: 24px 0; border-top: 1px solid var(--border); margin-top: 30px; }
+        
+        @media (max-width: 768px) {
+            .nav { flex-direction: column; }
+            .nav a { width: 100%; text-align: center; }
+            header h1 { font-size: 1.5rem; }
+            section { padding: 12px; }
+        }
+        
+        @media (max-width: 480px) {
+            body { font-size: 14px; }
+            h1 { font-size: 1.2rem; }
+            h2 { font-size: 1.1rem; }
+            h3 { font-size: 1rem; }
+            .table th, .table td { font-size: .8rem; padding: 6px; }
+        }
+        
+        /* تخصيصات للجداول التوضيحية */
+        .sql-table { background: var(--code-bg); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .sql-table table { width: 100%; }
+        .sql-result { background: #0b1222; border-radius: 8px; padding: 15px; margin: 15px 0; border: 1px solid var(--border); }
+        
+        /* تخصيصات لتصميم OOP */
+        .oop-diagram { background: #0b1222; border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .class-box { border: 1px solid var(--accent); border-radius: 6px; padding: 10px; margin: 10px 0; background: rgba(56, 189, 248, 0.05); }
+        .class-name { color: var(--accent); font-weight: bold; font-size: 1.1rem; }
+        .class-attr { color: #93c5fd;  margin-right: 10px; }
+        .class-method { color: #fca5a5; margin-right: 10px; }
+        .inheritance-arrow { text-align: center; color: var(--muted); margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>دليل شامل لبرمجة متقدمة 1 - مفاهيم البرمجة كائنية التوجه (OOP)</h1>
+            <p class="lead">شرح شامل لمفاهيم OOP مع أمثلة عملية وحلول مفصلة للتمارين</p>
+        </header>
+        
+        <!-- قائمة التنقل الرئيسية -->
+        <nav class="nav" aria-label="تنقل الأقسام">
+            <a href="#oop-intro">مقدمة في OOP</a>
+            <a href="#classes-objects">الأصناف والكائنات</a>
+            <a href="#encapsulation">التغليف (Encapsulation)</a>
+            <a href="#inheritance">الوراثة (Inheritance)</a>
+            <a href="#polymorphism">تعدد الأشكال (Polymorphism)</a>
+            <a href="#abstraction">التجريد (Abstraction)</a>
+            <a href="#exceptions">معالجة الاستثناءات</a>
+            <a href="#files">الملفات النصية</a>
+            <a href="#problems">حل المسائل</a>
+        </nav>
+        
+        <!-- 1. مقدمة في البرمجة كائنية التوجه -->
+        <section id="oop-intro">
+            <h2>1. مقدمة في البرمجة كائنية التوجه (OOP)</h2>
+            <p>البرمجة كائنية التوجه (Object Oriented Programming - OOP) هي نموذج برمجة يعتمد على مفهوم "الكائنات" التي تحتوي على بيانات وطرق (وظائف) للتعامل مع هذه البيانات.</p>
+            
+            <h3>المبادئ الأساسية للبرمجة كائنية التوجه:</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المبدأ</th>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1. البرمجة بالكائنات</td>
+                        <td>استخدام الكائنات كوحدات أساسية في البرنامج</td>
+                    </tr>
+                    <tr>
+                        <td>2. التغليف (Encapsulation)</td>
+                        <td>إخفاء تفاصيل التنفيذ الداخلية وحماية البيانات</td>
+                    </tr>
+                    <tr>
+                        <td>3. الوراثة (Inheritance)</td>
+                        <td>إمكانية إنشاء أصناف جديدة تعتمد على أصناف موجودة</td>
+                    </tr>
+                    <tr>
+                        <td>4. تعدد الأشكال (Polymorphism)</td>
+                        <td>إمكانية تنفيذ نفس العملية بطرق مختلفة</td>
+                    </tr>
+                    <tr>
+                        <td>5. التجريد (Abstraction)</td>
+                        <td>إخفاء التفاصيل المعقدة وعرض الواجهة البسيطة فقط</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- 2. الأصناف والكائنات -->
+        <section id="classes-objects">
+            <h2>2. الأصناف (Classes) والكائنات (Objects)</h2>
+            
+            <h3>ما هو الصنف (Class)؟</h3>
+            <p>الصنف هو نموذج أو قالب يحدد الخصائص (البيانات) والسلوكيات (الوظائف) التي ستمتلكها الكائنات المنشأة منه.</p>
+            
+            <div class="class-box">
+                <div class="class-name">Class</div>
+                <div>Attributes (الخصائص) ← بيانات (Data)</div>
+                <div class="class-attr">Variables (متغيرات)</div>
+                <div class="class-attr">Class Members (أعضاء الصنف)</div>
+                <div>Behaviors (السلوكيات) ← أفعال (Actions)</div>
+                <div class="class-method">Methods (الدوال)</div>
+            </div>
+            
+            <h3>ما هو الكائن (Object)؟</h3>
+            <p>الكائن هو نسخة (Instance) من الصنف، يحتوي على قيم فعلية للخصائص المحددة في الصنف.</p>
+            
+            <div class="example">
+                <div class="example-title">مثال بسيط للصنف والكائن:</div>
+                <div class="code">// تعريف الصنف
+class Person
+{
+    string name;
+    int age;
+    
+    public void PrintInfo()
+    {
+        Console.WriteLine("Name: " + name + ", Age: " + age);
+    }
+}
+
+// إنشاء كائن من الصنف
+Person person1 = new Person();
+person1.name = "أحمد";
+person1.age = 25;
+person1.PrintInfo();</div>
+            </div>
+            
+            <h3>الصيغة العامة لتعريف الصنف:</h3>
+            <div class="code">[Access modifier] [Member modifier] class ClassName {
+    // Variables (المتغيرات)
+    // Methods (الدوال)
+}</div>
+            
+            <h3>معدلات الوصول (Access Modifiers):</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المعدل</th>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>public (عام)</td>
+                        <td>يمكن الوصول من أي مكان</td>
+                    </tr>
+                    <tr>
+                        <td>private (خاص)</td>
+                        <td>يمكن الوصول فقط من داخل الصنف نفسه</td>
+                    </tr>
+                    <tr>
+                        <td>protected (محمي)</td>
+                        <td>يمكن الوصول من داخل الصنف ومن الأصناف الموروثة</td>
+                    </tr>
+                    <tr>
+                        <td>internal (داخلي)</td>
+                        <td>يمكن الوصول من داخل التجميع (Assembly) الحالي</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>البناء (Constructor):</h3>
+            <p>البناء هو طريقة خاصة يتم استدعاؤها عند إنشاء كائن جديد من الصنف، وتستخدم لتهيئة بيانات الكائن.</p>
+            
+            <div class="example">
+                <div class="example-title">مثال مع البناء:</div>
+                <div class="code">class Person
+{
+    string name;
+    int age;
+    
+    // البناء
+    public Person(string name, int age)
+    {
+        this.name = name;
+        this.age = age;
+    }
+    
+    public void Print()
+    {
+        Console.WriteLine("Your name is: {0} \nYour age is: {1}", name, age);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Person p = new Person("Ali", 24);
+        p.Print();
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 3. التغليف (Encapsulation) -->
+        <section id="encapsulation">
+            <h2>3. التغليف (Encapsulation)</h2>
+            <p>التغليف هو مبدأ أساسي في البرمجة كائنية التوجه، حيث يسمح بإخفاء تفاصيل التنفيذ الداخلية للصنف ومنع التعليمات البرمجية الخارجية من الوصول المباشر إلى البيانات الحساسة أو التعديل عليها.</p>
+            
+            <h3>الخصائص (Properties):</h3>
+            <p>هي طرق خاصة في الصنف يتم الوصول إليها كما لو كانت حقولاً، يمكن للخاصية أن توفر حماية للحقول الصنف، حيث لا يمكن تغييرها دون علم الكائن.</p>
+            
+            <div class="example">
+                <div class="example-title">مثال باستخدام الخصائص:</div>
+                <div class="code">class Person
+{
+    private string name;
+    private int age;
+    
+    // الخاصية Name
+    public string Name
+    {
+        set { name = value; }
+        get { return name; }
+    }
+    
+    // الخاصية Age مع التحقق من القيم
+    public int Age
+    {
+        set 
+        { 
+            if (value > 0)
+                age = value; 
+        }
+        get { return age; }
+    }
+    
+    public Person(string name, int age)
+    {
+        this.name = name;
+        this.age = age;
+    }
+    
+    public void Print()
+    {
+        Console.WriteLine("Your name is: {0} \nYour age is: {1}", name, age);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Person p = new Person("Ali", 24);
+        p.Print();
+    }
+}</div>
+            </div>
+            
+            <h3>الخصائص ذات التطبيق التلقائي (Auto-implemented Properties):</h3>
+            <div class="code">public string Name { set; get; }</div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 1: النقطة المتحركة</div>
+                <p>افرض أن لدينا النقطة P(x, y) التي تتحرك في مستوي الإحداثيات حيث تمثل x إحداثيات النقطة على المحور الأفقي وتمثل y إحداثيات النقطة على المحور العمودي. المطلوب إنشاء صنف يقوم بتمثيل النقطة السابقة وإجراء العمليات التالية عليها:</p>
+                <ol>
+                    <li>Move - تحريك النقطة</li>
+                    <li>Compare - مقارنة النقطة مع نقطة أخرى</li>
+                    <li>CalculateDistance - حساب المسافة من نقطة أخرى</li>
+                    <li>Display - عرض إحداثيات النقطة</li>
+                </ol>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 1:</div>
+                <div class="code">using System;
+
+class Point
+{
+    // الخصائص
+    public int X { get; set; }
+    public int Y { get; set; }
+    
+    // البناء
+    public Point(int x, int y)
+    {
+        X = x;
+        Y = y;
+    }
+    
+    // 1. طريقة تحريك النقطة
+    public void Move(int deltaX, int deltaY)
+    {
+        X += deltaX;
+        Y += deltaY;
+        Console.WriteLine("تم تحريك النقطة إلى ({0}, {1})", X, Y);
+    }
+    
+    // 2. طريقة مقارنة النقطة مع نقطة أخرى
+    public bool Compare(Point otherPoint)
+    {
+        return (X == otherPoint.X && Y == otherPoint.Y);
+    }
+    
+    // 3. طريقة حساب المسافة من نقطة أخرى
+    public double CalculateDistance(Point otherPoint)
+    {
+        int deltaX = X - otherPoint.X;
+        int deltaY = Y - otherPoint.Y;
+        return Math.Sqrt(deltaX * deltaX + deltaY * deltaY);
+    }
+    
+    // 4. طريقة عرض إحداثيات النقطة
+    public void Display()
+    {
+        Console.WriteLine("إحداثيات النقطة: ({0}, {1})", X, Y);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // إنشاء نقطة
+        Point p1 = new Point(3, 4);
+        p1.Display();
+        
+        // تحريك النقطة
+        p1.Move(2, -1);
+        
+        // إنشاء نقطة أخرى
+        Point p2 = new Point(5, 3);
+        p2.Display();
+        
+        // مقارنة النقطتين
+        if (p1.Compare(p2))
+            Console.WriteLine("النقطتان متطابقتان");
+        else
+            Console.WriteLine("النقطتان مختلفتان");
+        
+        // حساب المسافة بين النقطتين
+        double distance = p1.CalculateDistance(p2);
+        Console.WriteLine("المسافة بين النقطتين: {0:F2}", distance);
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 4. الوراثة (Inheritance) -->
+        <section id="inheritance">
+            <h2>4. الوراثة (Inheritance)</h2>
+            <p>تعتبر الوراثة من أهم الميزات الأساسية في لغات OOP فهي تسمح لنا بإعادة استخدام برمجيات موجودة، حيث يتم إنشاء صنف جديد يحتوي على صفات وسلوكيات صنف موجود مسبقاً وتعزيزها بإمكانيات جديدة أو معدلة.</p>
+            
+            <h3>المفاهيم الأساسية:</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>المصطلح</th>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>الصنف الأساسي (Base Class)</td>
+                        <td>الصنف الموجود والذي يرث منه الصنف الجديد العناصر</td>
+                    </tr>
+                    <tr>
+                        <td>الصنف المشتق (Derived Class)</td>
+                        <td>الصنف الجديد الذي يرث من الصنف الأساسي</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="example">
+                <div class="example-title">مثال للوراثة:</div>
+                <div class="code">class Person
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+    
+    public Person(string name, int age)
+    {
+        Name = name;
+        Age = age;
+    }
+    
+    public virtual void DisplayInfo()
+    {
+        Console.WriteLine("Name: {0}, Age: {1}", Name, Age);
+    }
+}
+
+class Student : Person  // Student يرث من Person
+{
+    public string StudentId { get; set; }
+    public double GPA { get; set; }
+    
+    public Student(string name, int age, string studentId, double gpa) 
+        : base(name, age)  // استدعاء بناء الأب
+    {
+        StudentId = studentId;
+        GPA = gpa;
+    }
+    
+    public override void DisplayInfo()
+    {
+        base.DisplayInfo();  // استدعاء طريقة الأب
+        Console.WriteLine("Student ID: {0}, GPA: {1}", StudentId, GPA);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Person person = new Person("أحمد", 30);
+        person.DisplayInfo();
+        
+        Student student = new Student("علي", 20, "S12345", 3.5);
+        student.DisplayInfo();
+    }
+}</div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 2: نظام الرواتب</div>
+                <p>في شركة تقوم بدفع المستحقات المالية (الرواتب) لموظفيها حسب طبيعة عمل كل منهم حيث يعمل لدى الشركة نوعان من الموظفين:</p>
+                <ul>
+                    <li>مندوب مبيعات: يتقاضى أجراً شهرياً يتناسب مع حجم مبيعاته.</li>
+                    <li>موظف دائم: يتقاضى أجراً شهرياً يتناسب مع حجم مبيعاته بالإضافة إلى راتب ثابت.</li>
+                </ul>
+                <p>المطلوب كتابة برنامج يحتوي على أنواع الموظفين في تطبيق كشوف الرواتب الخاص بالشركة مستخدماً التسلسل الهرمي للوراثة.</p>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 2:</div>
+                <div class="code">using System;
+
+class CommissionEmployee
+{
+    public string Name { get; set; }
+    public string SocialSecurityNumber { get; set; }
+    private decimal grossSales;
+    private decimal commissionRate;
+    
+    public decimal GrossSales
+    {
+        set { if (value > 0) grossSales = value; }
+        get { return grossSales; }
+    }
+    
+    public decimal CommissionRate
+    {
+        set { if (value > 0 && value < 1) commissionRate = value; }
+        get { return commissionRate; }
+    }
+    
+    public CommissionEmployee(string name, string ssn, decimal grossSales, decimal commissionRate)
+    {
+        Name = name;
+        SocialSecurityNumber = ssn;
+        GrossSales = grossSales;
+        CommissionRate = commissionRate;
+    }
+    
+    public virtual decimal Earnings()
+    {
+        return commissionRate * grossSales;
+    }
+    
+    public override string ToString()
+    {
+        return string.Format("Name: {0}\nSocial Security Number: {1}\nGross Sales: {2:C}\nCommission Rate: {3:P}\nEarnings: {4:C}", 
+            Name, SocialSecurityNumber, GrossSales, CommissionRate, Earnings());
+    }
+}
+
+class BasePlusCommissionEmployee : CommissionEmployee
+{
+    private decimal baseSalary;
+    
+    public decimal BaseSalary
+    {
+        set { if (value > 0) baseSalary = value; }
+        get { return baseSalary; }
+    }
+    
+    public BasePlusCommissionEmployee(string name, string ssn, decimal grossSales, decimal commissionRate, decimal baseSalary)
+        : base(name, ssn, grossSales, commissionRate)
+    {
+        BaseSalary = baseSalary;
+    }
+    
+    public override decimal Earnings()
+    {
+        return base.Earnings() + BaseSalary;
+    }
+    
+    public override string ToString()
+    {
+        return base.ToString() + string.Format("\nBase Salary: {0:C}", BaseSalary);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // مندوب مبيعات
+        CommissionEmployee ce = new CommissionEmployee("Ali", "20-23421", 150m, 0.5m);
+        Console.WriteLine(ce);
+        Console.WriteLine("\n------------------------\n");
+        
+        // موظف دائم (مندوب مبيعات + راتب ثابت)
+        BasePlusCommissionEmployee bpce = new BasePlusCommissionEmployee("Ahmad", "20-23422", 150m, 0.5m, 100m);
+        Console.WriteLine(bpce);
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 5. تعدد الأشكال (Polymorphism) -->
+        <section id="polymorphism">
+            <h2>5. تعدد الأشكال (Polymorphism)</h2>
+            <p>مفهوم يسمح بالبرمجة بشكل عام حيث يمكن من كتابة تطبيقات تعامل الكائنات التي تشترك في نفس الصنف الأساسي في التسلسل الهرمي للصنف كما لو كانت جميعها كائنات من الصنف الأساسي.</p>
+            
+            <h3>الكلمات المفتاحية: virtual و override</h3>
+            <p>يمكن تجاوز (إعادة تعريف) طريقة الصنف الأساسي في الصنف المشتق باستخدام:</p>
+            <ul>
+                <li><strong>virtual</strong> في الصنف الأساسي</li>
+                <li><strong>override</strong> في الصنف المشتق</li>
+            </ul>
+            
+            <div class="example">
+                <div class="example-title">مثال لتعدد الأشكال:</div>
+                <div class="code">class Animal
+{
+    public virtual void Move()
+    {
+        Console.WriteLine("الحيوان يتحرك");
+    }
+}
+
+class Fish : Animal
+{
+    public override void Move()
+    {
+        Console.WriteLine("السمكة تسبح");
+    }
+}
+
+class Bird : Animal
+{
+    public override void Move()
+    {
+        Console.WriteLine("الطائر يطير");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Animal[] animals = new Animal[3];
+        animals[0] = new Animal();
+        animals[1] = new Fish();
+        animals[2] = new Bird();
+        
+        foreach (Animal animal in animals)
+        {
+            animal.Move();  // كل كائن ينفذ Move بطريقته الخاصة
+        }
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 6. التجريد (Abstraction) -->
+        <section id="abstraction">
+            <h2>6. التجريد (Abstraction)</h2>
+            <p>التجريد يعني إخفاء تفاصيل التنفيذ المعقدة وعرض الميزات الأساسية فقط للمستخدم. يتم تحقيق التجريد باستخدام الأصناف المجردة (Abstract Classes) والطرق المجردة (Abstract Methods).</p>
+            
+            <h3>الأصناف المجردة:</h3>
+            <ul>
+                <li>يتم تعريفها باستخدام الكلمة المفتاحية <strong>abstract</strong></li>
+                <li>لا يمكن إنشاء كائنات منها مباشرة</li>
+                <li>تستخدم فقط كأصناف أساسية</li>
+                <li>يمكن أن تحتوي على طرق مجردة وطرق عادية</li>
+            </ul>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 3: الأشكال الهندسية</div>
+                <p>افرض أننا نريد حساب مساحة ومحيط الشكل الهندسي وطباعة معلوماته علماً أن لكل شكل هندسي اسم وعدد أضلاع معين. المطلوب:</p>
+                <p>إنشاء كائنات من كل من الشكلين الهندسيين مربع (Square) ومستطيل (Rectangle) وطباعة بياناتهما مستخدماً مفهومي الوراثة والتجريد، حيث أن المربع يتميز بأن له أربع أضلاع متساوية بينما يتميز المستطيل بطوله وعرضه.</p>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 3:</div>
+                <div class="code">using System;
+
+abstract class Shape
+{
+    protected string name;
+    protected int sideNumber;
+    
+    public Shape(string name, int sideNumber)
+    {
+        this.name = name;
+        this.sideNumber = sideNumber;
+    }
+    
+    // طرق مجردة (يجب تنفيذها في الأصناف المشتقة)
+    public abstract double Area();
+    public abstract double Perimeter();
+    
+    // طريقة عادية (يمكن استخدامها كما هي)
+    public virtual string GetInfo()
+    {
+        return string.Format("Shape Name: {0}\nNumber of Sides: {1}", name, sideNumber);
+    }
+    
+    public override string ToString()
+    {
+        return GetInfo() + string.Format("\nArea: {0:F2}\nPerimeter: {1:F2}", Area(), Perimeter());
+    }
+}
+
+class Square : Shape
+{
+    private double sideLength;
+    
+    public Square(double sideLength) : base("Square", 4)
+    {
+        this.sideLength = sideLength;
+    }
+    
+    public override double Area()
+    {
+        return sideLength * sideLength;
+    }
+    
+    public override double Perimeter()
+    {
+        return 4 * sideLength;
+    }
+    
+    public override string GetInfo()
+    {
+        return base.GetInfo() + string.Format("\nSide Length: {0}", sideLength);
+    }
+}
+
+class Rectangle : Shape
+{
+    private double width;
+    private double height;
+    
+    public Rectangle(double width, double height) : base("Rectangle", 4)
+    {
+        this.width = width;
+        this.height = height;
+    }
+    
+    public override double Area()
+    {
+        return width * height;
+    }
+    
+    public override double Perimeter()
+    {
+        return 2 * (width + height);
+    }
+    
+    public override string GetInfo()
+    {
+        return base.GetInfo() + string.Format("\nWidth: {0}\nHeight: {1}", width, height);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Shape[] shapes = new Shape[2];
+        shapes[0] = new Square(5);
+        shapes[1] = new Rectangle(4, 6);
+        
+        foreach (Shape shape in shapes)
+        {
+            Console.WriteLine(shape);
+            Console.WriteLine("---------------------");
+        }
+    }
+}</div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 4: نظام رواتب الموظفين بالتجريد</div>
+                <p>طبق مفهوم التجريد على تطبيق كشوف الرواتب الخاص بالموظفين مع إضافة نوع جديد من الموظفين يعمل بالساعات حيث يتقاضى أجراً يتناسب مع عدد ساعات عمله.</p>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 4:</div>
+                <div class="code">using System;
+
+abstract class Employee
+{
+    public string Name { get; set; }
+    public string SocialSecurityNumber { get; set; }
+    
+    public Employee(string name, string ssn)
+    {
+        Name = name;
+        SocialSecurityNumber = ssn;
+    }
+    
+    // طريقة مجردة (يجب تنفيذها في الأصناف المشتقة)
+    public abstract decimal Earnings();
+    
+    public override string ToString()
+    {
+        return string.Format("Name: {0}\nSocial Security Number: {1}", Name, SocialSecurityNumber);
+    }
+}
+
+class CommissionEmployee : Employee
+{
+    public decimal GrossSales { get; set; }
+    public decimal CommissionRate { get; set; }
+    
+    public CommissionEmployee(string name, string ssn, decimal grossSales, decimal commissionRate)
+        : base(name, ssn)
+    {
+        GrossSales = grossSales;
+        CommissionRate = commissionRate;
+    }
+    
+    public override decimal Earnings()
+    {
+        return CommissionRate * GrossSales;
+    }
+    
+    public override string ToString()
+    {
+        return base.ToString() + string.Format("\nGross Sales: {0:C}\nCommission Rate: {1:P}", GrossSales, CommissionRate);
+    }
+}
+
+class BasePlusCommissionEmployee : CommissionEmployee
+{
+    public decimal BaseSalary { get; set; }
+    
+    public BasePlusCommissionEmployee(string name, string ssn, decimal grossSales, decimal commissionRate, decimal baseSalary)
+        : base(name, ssn, grossSales, commissionRate)
+    {
+        BaseSalary = baseSalary;
+    }
+    
+    public override decimal Earnings()
+    {
+        return base.Earnings() + BaseSalary;
+    }
+    
+    public override string ToString()
+    {
+        return base.ToString() + string.Format("\nBase Salary: {0:C}", BaseSalary);
+    }
+}
+
+class HourlyEmployee : Employee
+{
+    public decimal HoursWorked { get; set; }
+    public decimal HourlyRate { get; set; }
+    
+    public HourlyEmployee(string name, string ssn, decimal hoursWorked, decimal hourlyRate)
+        : base(name, ssn)
+    {
+        HoursWorked = hoursWorked;
+        HourlyRate = hourlyRate;
+    }
+    
+    public override decimal Earnings()
+    {
+        decimal basePay = HoursWorked * HourlyRate;
+        
+        // أجر إضافي للعمل الإضافي (أكثر من 40 ساعة)
+        if (HoursWorked > 40)
+        {
+            decimal overtimeHours = HoursWorked - 40;
+            decimal overtimePay = overtimeHours * HourlyRate * 0.5m; // 50% زيادة للأجر الإضافي
+            basePay += overtimePay;
+        }
+        
+        return basePay;
+    }
+    
+    public override string ToString()
+    {
+        return base.ToString() + string.Format("\nHours Worked: {0}\nHourly Rate: {1:C}", HoursWorked, HourlyRate);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Employee[] employees = new Employee[3];
+        employees[0] = new CommissionEmployee("Ali", "20-23421", 150m, 0.5m);
+        employees[1] = new BasePlusCommissionEmployee("Ahmad", "20-23422", 150m, 0.5m, 100m);
+        employees[2] = new HourlyEmployee("Omar", "20-23423", 45m, 20m);
+        
+        foreach (Employee emp in employees)
+        {
+            Console.WriteLine(emp);
+            Console.WriteLine("Earnings: {0:C}", emp.Earnings());
+            Console.WriteLine("------------------------");
+        }
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 7. معالجة الاستثناءات -->
+        <section id="exceptions">
+            <h2>7. معالجة الاستثناءات (Exception Handling)</h2>
+            <p>الاستثناء (Exception) يشير إلى مشكلة غير متوقعة تحدث أثناء تنفيذ البرنامج تؤدي إلى تعطيل سير عمل البرنامج وتوقفه عن العمل.</p>
+            
+            <h3>أنواع الأخطاء في البرمجة:</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>نوع الخطأ</th>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>أخطاء القواعد (Syntax Errors)</td>
+                        <td>أخطاء في كتابة التعليمات البرمجية يتم اكتشافها أثناء الترجمة</td>
+                    </tr>
+                    <tr>
+                        <td>أخطاء التنفيذ (Runtime Errors)</td>
+                        <td>أخطاء تحدث أثناء تنفيذ البرنامج مثل القسمة على صفر</td>
+                    </tr>
+                    <tr>
+                        <td>أخطاء المنطق (Logical Errors)</td>
+                        <td>أخطاء تؤدي إلى نتائج خاطئة ولكن البرنامج يستمر في العمل</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>بنية try-catch-finally:</h3>
+            <div class="code">try
+{
+    // الكود الذي قد يتسبب في حدوث خطأ
+}
+catch (نوع الاستثناء اسم_المتغير)
+{
+    // التعامل مع الاستثناء
+}
+finally
+{
+    // الكود الذي سيتم تنفيذه سواء حدث استثناء أو لم يحدث
+}</div>
+            
+            <div class="example">
+                <div class="example-title">مثال لمعالجة الاستثناءات:</div>
+                <div class="code">using System;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            Console.Write("أدخل الرقم الأول: ");
+            int x = int.Parse(Console.ReadLine());
+            
+            Console.Write("أدخل الرقم الثاني: ");
+            int y = int.Parse(Console.ReadLine());
+            
+            int result = x / y;
+            Console.WriteLine("نتيجة القسمة: {0}", result);
+        }
+        catch (DivideByZeroException e)
+        {
+            Console.WriteLine("خطأ: لا يمكن القسمة على صفر!");
+        }
+        catch (FormatException e)
+        {
+            Console.WriteLine("خطأ: المدخلات غير صحيحة!");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("حدث خطأ: {0}", e.Message);
+        }
+        finally
+        {
+            Console.WriteLine("تم الانتهاء من العملية");
+        }
+    }
+}</div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 5: معالجة استثناءات المصفوفات</div>
+                <p>اكتب برنامجاً يقوم بقراءة مجموعة أعداد صحيحة وخزنها في مصفوفتين يحدد المستخدم حجميهما ثم طباعة ناتج قسمة عناصر المصفوفة الأولى على الثانية مع معالجة كافة أنواع الاستثناءات المتوقع حدوثها أثناء التنفيذ.</p>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 5:</div>
+                <div class="code">using System;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        try
+        {
+            // قراءة حجم المصفوفة الأولى
+            Console.Write("أدخل حجم المصفوفة الأولى: ");
+            int size1 = int.Parse(Console.ReadLine());
+            
+            if (size1 <= 0)
+                throw new ArgumentException("حجم المصفوفة يجب أن يكون أكبر من الصفر");
+            
+            // قراءة حجم المصفوفة الثانية
+            Console.Write("أدخل حجم المصفوفة الثانية: ");
+            int size2 = int.Parse(Console.ReadLine());
+            
+            if (size2 <= 0)
+                throw new ArgumentException("حجم المصفوفة يجب أن يكون أكبر من الصفر");
+            
+            // التأكد من أن المصفوفتين لهما نفس الحجم
+            if (size1 != size2)
+                throw new InvalidOperationException("يجب أن يكون للمصفوفتين نفس الحجم");
+            
+            int[] array1 = new int[size1];
+            int[] array2 = new int[size2];
+            
+            // قراءة عناصر المصفوفة الأولى
+            Console.WriteLine("\nأدخل عناصر المصفوفة الأولى:");
+            for (int i = 0; i < size1; i++)
+            {
+                Console.Write("العنصر [{0}]: ", i);
+                array1[i] = int.Parse(Console.ReadLine());
+            }
+            
+            // قراءة عناصر المصفوفة الثانية
+            Console.WriteLine("\nأدخل عناصر المصفوفة الثانية:");
+            for (int i = 0; i < size2; i++)
+            {
+                Console.Write("العنصر [{0}]: ", i);
+                array2[i] = int.Parse(Console.ReadLine());
+            }
+            
+            // قسمة عناصر المصفوفة الأولى على الثانية
+            Console.WriteLine("\nنتيجة القسمة:");
+            for (int i = 0; i < size1; i++)
+            {
+                if (array2[i] == 0)
+                    throw new DivideByZeroException(string.Format("القسمة على صفر في العنصر {0}", i));
+                
+                double result = (double)array1[i] / array2[i];
+                Console.WriteLine("array1[{0}] / array2[{0}] = {1:F2}", i, result);
+            }
+        }
+        catch (FormatException)
+        {
+            Console.WriteLine("خطأ: الرجاء إدخال أرقام صحيحة فقط");
+        }
+        catch (DivideByZeroException ex)
+        {
+            Console.WriteLine("خطأ في القسمة: {0}", ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine("خطأ في المدخلات: {0}", ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine("خطأ في العملية: {0}", ex.Message);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("حدث خطأ غير متوقع: {0}", ex.Message);
+        }
+        finally
+        {
+            Console.WriteLine("\nتم إنهاء البرنامج");
+        }
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 8. الملفات النصية -->
+        <section id="files">
+            <h2>8. الملفات النصية (Text Files)</h2>
+            <p>يتم التعامل مع الملفات من خلال الجريان (Streams) حيث يوجد جريان دخل (Input) وجريان خرج (Output).</p>
+            
+            <h3>الأصناف المستخدمة للتعامل مع الملفات:</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>File</td>
+                        <td>يحتوي على طرق static لنقل ونسخ وحذف الملفات</td>
+                    </tr>
+                    <tr>
+                        <td>Directory</td>
+                        <td>يحتوي على طرق static لنقل ونسخ وحذف المجلدات</td>
+                    </tr>
+                    <tr>
+                        <td>FileStream</td>
+                        <td>يمثل الملف الذي سنستخدمه للقراءة والكتابة</td>
+                    </tr>
+                    <tr>
+                        <td>StreamReader</td>
+                        <td>يستخدم لقراءة بيانات حرفية من الجريان</td>
+                    </tr>
+                    <tr>
+                        <td>StreamWriter</td>
+                        <td>يستخدم لكتابة بيانات حرفية إلى الجريان</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="example">
+                <div class="example-title">مثال للكتابة في ملف نصي:</div>
+                <div class="code">using System;
+using System.IO;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // كتابة في ملف نصي
+        StreamWriter sw = new StreamWriter("test.txt", true);  // true للإلحاق، false للكتابة فوق
+        string str = Console.ReadLine();
+        
+        while (str != "exit")
+        {
+            sw.WriteLine(str);
+            str = Console.ReadLine();
+        }
+        sw.Close();
+        
+        // قراءة من ملف نصي
+        if (File.Exists("test.txt"))
+        {
+            StreamReader sr = new StreamReader("test.txt");
+            string line;
+            
+            while ((line = sr.ReadLine()) != null)
+            {
+                Console.WriteLine(line);
+            }
+            sr.Close();
+        }
+    }
+}</div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 6: نظام إدارة الطلاب باستخدام الملفات</div>
+                <p>اكتب برنامجاً يقوم باستدعاء الطرائق التالية:</p>
+                <ul>
+                    <li>Reading: لقراءة بيانات n طالب تتضمن رقم الطالب واسمه ومعدله وخزنها ضمن ملف نصي باسم student، كل معلومة على سطر.</li>
+                    <li>Search: للبحث عن معلومات طالب يتم إدخال رقمه.</li>
+                    <li>MaxAvg: البحث عن الطالب صاحب أكبر معدل.</li>
+                    <li>StudentNumbers: لمعرفة عدد الطلاب.</li>
+                    <li>PrintInfo: طباعة البيانات الموجودة داخل الملف على الشاشة.</li>
+                </ul>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 6:</div>
+                <div class="code">using System;
+using System.IO;
+
+class Student
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public double Average { get; set; }
+    
+    public override string ToString()
+    {
+        return string.Format("{0}\t{1}\t{2:F2}", Id, Name, Average);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        string path = "students.txt";
+        
+        Console.Write("Please enter the number of students: ");
+        int n = int.Parse(Console.ReadLine());
+        
+        Reading(path, n);
+        Console.WriteLine("\nThe number of students: " + StudentNumbers(path));
+        
+        Console.WriteLine("\nThe owner of highest average is: ");
+        Student topStudent = SearchMaxAvg(path);
+        Console.WriteLine(topStudent);
+        
+        Console.WriteLine("\nAll Students Info:");
+        Print(path);
+    }
+    
+    static void Reading(string path, int n)
+    {
+        StreamWriter sw = new StreamWriter(path);
+        
+        for (int i = 1; i <= n; i++)
+        {
+            Console.WriteLine($"\n--- Student {i} ---");
+            Console.Write("Please enter the student ID: ");
+            sw.WriteLine(Console.ReadLine());
+            
+            Console.Write("Please enter the student name: ");
+            sw.WriteLine(Console.ReadLine());
+            
+            Console.Write("Please enter the student average: ");
+            sw.WriteLine(Console.ReadLine());
+        }
+        
+        sw.Close();
+        Console.WriteLine("\nData saved successfully!");
+    }
+    
+    static int StudentNumbers(string path)
+    {
+        int count = 0;
+        
+        if (File.Exists(path))
+        {
+            StreamReader sr = new StreamReader(path);
+            
+            while (sr.ReadLine() != null)
+            {
+                count++;
+            }
+            
+            sr.Close();
+        }
+        
+        // كل طالب له 3 أسطر (ID, Name, Average)
+        return count / 3;
+    }
+    
+    static Student SearchMaxAvg(string path)
+    {
+        Student topStudent = new Student { Average = 0 };
+        
+        if (File.Exists(path))
+        {
+            StreamReader sr = new StreamReader(path);
+            string line;
+            
+            while ((line = sr.ReadLine()) != null)
+            {
+                int id = int.Parse(line);
+                string name = sr.ReadLine();
+                double avg = double.Parse(sr.ReadLine());
+                
+                if (avg > topStudent.Average)
+                {
+                    topStudent.Id = id;
+                    topStudent.Name = name;
+                    topStudent.Average = avg;
+                }
+            }
+            
+            sr.Close();
+        }
+        
+        return topStudent;
+    }
+    
+    static void Print(string path)
+    {
+        if (File.Exists(path))
+        {
+            StreamReader sr = new StreamReader(path);
+            Console.WriteLine("ID\tName\tAverage");
+            Console.WriteLine("----------------------");
+            
+            string line;
+            while ((line = sr.ReadLine()) != null)
+            {
+                int id = int.Parse(line);
+                string name = sr.ReadLine();
+                double avg = double.Parse(sr.ReadLine());
+                
+                Console.WriteLine($"{id}\t{name}\t{avg:F2}");
+            }
+            
+            sr.Close();
+        }
+        else
+        {
+            Console.WriteLine("File not found!");
+        }
+    }
+}</div>
+            </div>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 7: نظام إدارة الموظفين باستخدام الملفات</div>
+                <p>اكتب برنامجاً يقوم باستدعاء الطرائق التالية:</p>
+                <ul>
+                    <li>Reading: لقراءة بيانات n موظف تتضمن رقم القسم واسم الموظف وراتبه، وخزنها ضمن ملف نصي باسم employee، ويفصل بين كل معلومة وأخرى بفاصلة (،).</li>
+                    <li>PrintSum: طباعة جميع رواتب قسم ما يتم إدخال رقمه.</li>
+                    <li>Sort: فرز بيانات الملف تنازلياً حسب الراتب.</li>
+                    <li>UpdateFile: تعديل رواتب الموظفين الذين يتقاضون رواتب أقل من 1000 بزيادة قدرها 15%.</li>
+                    <li>PrintInfo: طباعة البيانات الموجودة داخل الملف على الشاشة.</li>
+                </ul>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 7:</div>
+                <div class="code">using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+
+class Employee
+{
+    public int DepartmentId { get; set; }
+    public string Name { get; set; }
+    public decimal Salary { get; set; }
+    
+    public override string ToString()
+    {
+        return string.Format("{0},{1},{2}", DepartmentId, Name, Salary);
+    }
+    
+    public static Employee FromString(string data)
+    {
+        string[] parts = data.Split(',');
+        return new Employee
+        {
+            DepartmentId = int.Parse(parts[0]),
+            Name = parts[1],
+            Salary = decimal.Parse(parts[2])
+        };
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        string path = "employees.txt";
+        
+        Console.Write("أدخل عدد الموظفين: ");
+        int n = int.Parse(Console.ReadLine());
+        
+        Reading(path, n);
+        
+        Console.WriteLine("\n--- جميع البيانات ---");
+        PrintInfo(path);
+        
+        Console.Write("\nأدخل رقم القسم لعرض رواتبه: ");
+        int deptId = int.Parse(Console.ReadLine());
+        PrintSum(path, deptId);
+        
+        Console.WriteLine("\n--- البيانات بعد الفرز ---");
+        Sort(path);
+        PrintInfo(path);
+        
+        Console.WriteLine("\n--- البيانات بعد التعديل ---");
+        UpdateFile(path);
+        PrintInfo(path);
+    }
+    
+    static void Reading(string path, int n)
+    {
+        StreamWriter sw = new StreamWriter(path);
+        
+        for (int i = 1; i <= n; i++)
+        {
+            Console.WriteLine($"\n--- الموظف {i} ---");
+            
+            Console.Write("رقم القسم: ");
+            string deptId = Console.ReadLine();
+            
+            Console.Write("اسم الموظف: ");
+            string name = Console.ReadLine();
+            
+            Console.Write("الراتب: ");
+            string salary = Console.ReadLine();
+            
+            sw.WriteLine($"{deptId},{name},{salary}");
+        }
+        
+        sw.Close();
+        Console.WriteLine("\nتم حفظ البيانات بنجاح!");
+    }
+    
+    static void PrintSum(string path, int departmentId)
+    {
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("الملف غير موجود!");
+            return;
+        }
+        
+        decimal total = 0;
+        int count = 0;
+        StreamReader sr = new StreamReader(path);
+        string line;
+        
+        Console.WriteLine($"\nرواتب القسم {departmentId}:");
+        Console.WriteLine("----------------------");
+        
+        while ((line = sr.ReadLine()) != null)
+        {
+            Employee emp = Employee.FromString(line);
+            
+            if (emp.DepartmentId == departmentId)
+            {
+                Console.WriteLine($"{emp.Name}: {emp.Salary:C}");
+                total += emp.Salary;
+                count++;
+            }
+        }
+        
+        sr.Close();
+        
+        if (count > 0)
+        {
+            Console.WriteLine("----------------------");
+            Console.WriteLine($"إجمالي الرواتب: {total:C}");
+            Console.WriteLine($"متوسط الراتب: {(total/count):C}");
+        }
+        else
+        {
+            Console.WriteLine("لا يوجد موظفين في هذا القسم");
+        }
+    }
+    
+    static void Sort(string path)
+    {
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("الملف غير موجود!");
+            return;
+        }
+        
+        List<Employee> employees = new List<Employee>();
+        StreamReader sr = new StreamReader(path);
+        string line;
+        
+        while ((line = sr.ReadLine()) != null)
+        {
+            employees.Add(Employee.FromString(line));
+        }
+        sr.Close();
+        
+        // الفرز تنازلياً حسب الراتب
+        var sortedEmployees = employees.OrderByDescending(e => e.Salary).ToList();
+        
+        // الكتابة في ملف مؤقت
+        StreamWriter sw = new StreamWriter("temp.txt");
+        foreach (var emp in sortedEmployees)
+        {
+            sw.WriteLine(emp);
+        }
+        sw.Close();
+        
+        // استبدال الملف الأصلي بالمؤقت
+        File.Delete(path);
+        File.Move("temp.txt", path);
+        
+        Console.WriteLine("تم فرز البيانات بنجاح!");
+    }
+    
+    static void UpdateFile(string path)
+    {
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("الملف غير موجود!");
+            return;
+        }
+        
+        List<Employee> employees = new List<Employee>();
+        StreamReader sr = new StreamReader(path);
+        string line;
+        int updatedCount = 0;
+        
+        while ((line = sr.ReadLine()) != null)
+        {
+            Employee emp = Employee.FromString(line);
+            
+            // زيادة الراتب بنسبة 15% إذا كان أقل من 1000
+            if (emp.Salary < 1000)
+            {
+                emp.Salary *= 1.15m;  // زيادة 15%
+                updatedCount++;
+            }
+            
+            employees.Add(emp);
+        }
+        sr.Close();
+        
+        // الكتابة في ملف مؤقت
+        StreamWriter sw = new StreamWriter("temp.txt");
+        foreach (var emp in employees)
+        {
+            sw.WriteLine(emp);
+        }
+        sw.Close();
+        
+        // استبدال الملف الأصلي بالمؤقت
+        File.Delete(path);
+        File.Move("temp.txt", path);
+        
+        Console.WriteLine($"تم تحديث رواتب {updatedCount} موظف");
+    }
+    
+    static void PrintInfo(string path)
+    {
+        if (!File.Exists(path))
+        {
+            Console.WriteLine("الملف غير موجود!");
+            return;
+        }
+        
+        StreamReader sr = new StreamReader(path);
+        Console.WriteLine("رقم القسم\tاسم الموظف\tالراتب");
+        Console.WriteLine("--------------------------------------");
+        
+        string line;
+        while ((line = sr.ReadLine()) != null)
+        {
+            Employee emp = Employee.FromString(line);
+            Console.WriteLine($"{emp.DepartmentId}\t\t{emp.Name}\t\t{emp.Salary:C}");
+        }
+        
+        sr.Close();
+    }
+}</div>
+            </div>
+        </section>
+        
+        <!-- 9. قسم للمسائل الإضافية -->
+        <section id="problems">
+            <h2>9. مسائل إضافية مع الحلول</h2>
+            
+            <div class="problem">
+                <div class="problem-title">مسألة 8: نظام إدارة المكتبة</div>
+                <p>أنشئ نظاماً لإدارة مكتبة باستخدام مفاهيم OOP. النظام يجب أن يدعم:</p>
+                <ol>
+                    <li>صنف Book يحتوي على (رقم الكتاب، العنوان، المؤلف، سنة النشر، حالة الإعارة)</li>
+                    <li>صنف Member يحتوي على (رقم العضوية، الاسم، تاريخ الانضمام، قائمة الكتب المستعارة)</li>
+                    <li>صنف Library يدير الكتب والأعضاء</li>
+                    <li>وظائف: استعارة كتاب، إعادة كتاب، البحث عن كتاب، عرض الكتب المتاحة</li>
+                </ol>
+            </div>
+            
+            <div class="solution">
+                <div class="solution-title">حل المسألة 8:</div>
+                <div class="code">using System;
+using System.Collections.Generic;
+
+class Book
+{
+    public int Id { get; set; }
+    public string Title { get; set; }
+    public string Author { get; set; }
+    public int Year { get; set; }
+    public bool IsBorrowed { get; set; }
+    
+    public Book(int id, string title, string author, int year)
+    {
+        Id = id;
+        Title = title;
+        Author = author;
+        Year = year;
+        IsBorrowed = false;
+    }
+    
+    public override string ToString()
+    {
+        string status = IsBorrowed ? "مستعار" : "متاح";
+        return $"الكتاب {Id}: {Title} - {Author} ({Year}) - [{status}]";
+    }
+}
+
+class Member
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public DateTime JoinDate { get; set; }
+    public List<Book> BorrowedBooks { get; set; }
+    
+    public Member(int id, string name)
+    {
+        Id = id;
+        Name = name;
+        JoinDate = DateTime.Now;
+        BorrowedBooks = new List<Book>();
+    }
+    
+    public bool BorrowBook(Book book)
+    {
+        if (book.IsBorrowed)
+        {
+            Console.WriteLine($"الكتاب '{book.Title}' غير متاح للاستعارة");
+            return false;
+        }
+        
+        if (BorrowedBooks.Count >= 3)  // حد أقصى 3 كتب لكل عضو
+        {
+            Console.WriteLine("لقد وصلت للحد الأقصى للاستعارة (3 كتب)");
+            return false;
+        }
+        
+        book.IsBorrowed = true;
+        BorrowedBooks.Add(book);
+        Console.WriteLine($"تم استعارة الكتاب '{book.Title}'");
+        return true;
+    }
+    
+    public bool ReturnBook(Book book)
+    {
+        if (!BorrowedBooks.Contains(book))
+        {
+            Console.WriteLine($"هذا الكتاب ليس مستعاراً من قبلك");
+            return false;
+        }
+        
+        book.IsBorrowed = false;
+        BorrowedBooks.Remove(book);
+        Console.WriteLine($"تم إرجاع الكتاب '{book.Title}'");
+        return true;
+    }
+    
+    public override string ToString()
+    {
+        return $"العضو {Id}: {Name} (انضم في {JoinDate:yyyy-MM-dd}) - الكتب المستعارة: {BorrowedBooks.Count}";
+    }
+    
+    public void DisplayBorrowedBooks()
+    {
+        if (BorrowedBooks.Count == 0)
+        {
+            Console.WriteLine("لا توجد كتب مستعارة");
+            return;
+        }
+        
+        Console.WriteLine($"الكتب المستعارة من قبل {Name}:");
+        foreach (var book in BorrowedBooks)
+        {
+            Console.WriteLine($"  - {book.Title}");
+        }
+    }
+}
+
+class Library
+{
+    private List<Book> books;
+    private List<Member> members;
+    
+    public Library()
+    {
+        books = new List<Book>();
+        members = new List<Member>();
+    }
+    
+    public void AddBook(Book book)
+    {
+        books.Add(book);
+        Console.WriteLine($"تمت إضافة الكتاب: {book.Title}");
+    }
+    
+    public void AddMember(Member member)
+    {
+        members.Add(member);
+        Console.WriteLine($"تمت إضافة العضو: {member.Name}");
+    }
+    
+    public Book FindBookById(int id)
+    {
+        return books.Find(b => b.Id == id);
+    }
+    
+    public Book FindBookByTitle(string title)
+    {
+        return books.Find(b => b.Title.Contains(title));
+    }
+    
+    public Member FindMemberById(int id)
+    {
+        return members.Find(m => m.Id == id);
+    }
+    
+    public void DisplayAvailableBooks()
+    {
+        Console.WriteLine("\nالكتب المتاحة:");
+        bool found = false;
+        
+        foreach (var book in books)
+        {
+            if (!book.IsBorrowed)
+            {
+                Console.WriteLine($"  {book}");
+                found = true;
+            }
+        }
+        
+        if (!found)
+            Console.WriteLine("لا توجد كتب متاحة حالياً");
+    }
+    
+    public void DisplayAllBooks()
+    {
+        Console.WriteLine("\nجميع الكتب في المكتبة:");
+        foreach (var book in books)
+        {
+            Console.WriteLine($"  {book}");
+        }
+    }
+    
+    public void DisplayAllMembers()
+    {
+        Console.WriteLine("\nجميع الأعضاء:");
+        foreach (var member in members)
+        {
+            Console.WriteLine($"  {member}");
+        }
+    }
+    
+    public bool BorrowBook(int memberId, int bookId)
+    {
+        Member member = FindMemberById(memberId);
+        Book book = FindBookById(bookId);
+        
+        if (member == null)
+        {
+            Console.WriteLine("العضو غير موجود");
+            return false;
+        }
+        
+        if (book == null)
+        {
+            Console.WriteLine("الكتاب غير موجود");
+            return false;
+        }
+        
+        return member.BorrowBook(book);
+    }
+    
+    public bool ReturnBook(int memberId, int bookId)
+    {
+        Member member = FindMemberById(memberId);
+        Book book = FindBookById(bookId);
+        
+        if (member == null)
+        {
+            Console.WriteLine("العضو غير موجود");
+            return false;
+        }
+        
+        if (book == null)
+        {
+            Console.WriteLine("الكتاب غير موجود");
+            return false;
+        }
+        
+        return member.ReturnBook(book);
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Library library = new Library();
+        
+        // إضافة كتب
+        library.AddBook(new Book(1, "برمجة C#", "أحمد علي", 2022));
+        library.AddBook(new Book(2, "تعلم OOP", "محمد حسن", 2021));
+        library.AddBook(new Book(3, "هياكل البيانات", "سارة محمد", 2020));
+        library.AddBook(new Book(4, "قواعد البيانات", "خالد أحمد", 2023));
+        
+        // إضافة أعضاء
+        library.AddMember(new Member(101, "علي محمد"));
+        library.AddMember(new Member(102, "فاطمة عبدالله"));
+        
+        // عرض الكتب والأعضاء
+        library.DisplayAllBooks();
+        library.DisplayAllMembers();
+        
+        // استعارة كتب
+        Console.WriteLine("\n--- عملية استعارة ---");
+        library.BorrowBook(101, 1);  // العضو 101 يستعير الكتاب 1
+        library.BorrowBook(101, 2);  // العضو 101 يستعير الكتاب 2
+        library.BorrowBook(102, 3);  // العضو 102 يستعير الكتاب 3
+        
+        // عرض الكتب المتاحة
+        library.DisplayAvailableBooks();
+        
+        // إرجاع كتاب
+        Console.WriteLine("\n--- عملية إرجاع ---");
+        library.ReturnBook(101, 1);  // العضو 101 يرجع الكتاب 1
+        
+        // عرض الكتب المتاحة بعد الإرجاع
+        library.DisplayAvailableBooks();
+        
+        // البحث عن كتاب
+        Console.WriteLine("\n--- البحث عن كتاب ---");
+        Book foundBook = library.FindBookByTitle("OOP");
+        if (foundBook != null)
+            Console.WriteLine($"تم العثور على: {foundBook}");
+        
+        // عرض الكتب المستعارة من قبل عضو
+        Member member = library.FindMemberById(101);
+        if (member != null)
+            member.DisplayBorrowedBooks();
+    }
+}</div>
+            </div>
+        </section>
+        
+        <footer>
+            دليل شامل لبرمجة متقدمة 1 - مفاهيم البرمجة كائنية التوجه (OOP)<br>
+            جميع الأمثلة والحلول مبنية على المفاهيم الأساسية للبرمجة كائنية التوجه<br>
+            Fidaa Muhimed
+        </footer>
+    </div>
+</body>
+</html>
